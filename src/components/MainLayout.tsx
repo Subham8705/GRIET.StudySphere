@@ -1,125 +1,110 @@
-import { useState, useEffect } from 'react';
-import { BookOpen, GraduationCap, LineChart, FileText, Projector, Menu, ArrowLeft, Home, NotebookPen } from 'lucide-react';
+import { useState } from 'react';
+import {
+  BookOpen,
+  GraduationCap,
+  FileText,
+  Projector,
+  Menu,
+  X,
+  Home,
+  NotebookPen,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Link, useLocation } from 'react-router-dom';
 import ThemeToggle from '@/components/ThemeToggle';
+import Footer from '@/pages/Footer';
 
-const MainLayout = ({ children }) => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isHovering, setIsHovering] = useState(false);
-  const navigate = useNavigate();
+const menuItems = [
+  { icon: Home, label: 'Home', path: '/' },
+  { icon: FileText, label: 'Papers', path: '/papers' },
+  { icon: NotebookPen, label: 'Notes', path: '/notes' },
+  { icon: BookOpen, label: 'Resources', path: '/resources' },
+  { icon: GraduationCap, label: 'Placements', path: '/placements' },
+  { icon: Projector, label: 'Projects', path: '/projects' },
+];
+
+const MainLayout = ({ children }: { children: React.ReactNode }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const isHomePage = location.pathname === '/';
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsSidebarOpen(isHovering);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [isHovering]);
-
-  const handleGoBack = () => {
-    navigate(-1);
-  };
-
-  const menuItems = [
-    { icon: Home, label: 'Home', path: '/' },
-    { icon: BookOpen, label: 'Resources', path: '/resources' },
-    { icon: GraduationCap, label: 'Placements', path: '/placements' },
-    // { icon: LineChart, label: 'Analytics', path: '/analytics' },
-    {icon: NotebookPen, label: 'Notes', path: '/notes'},
-    { icon: FileText, label: 'Previous Papers', path: '/papers' },
-    { icon: Projector, label: 'Projects', path: '/projects' },
-  ];
 
   return (
-    <div
-      className="min-h-screen flex relative bg-fixed bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: "url('https://sefet.in/assets/img/griet-campus.jpg')" }}
-    >
-      {/* Overlay for readability */}
-      <div className="absolute inset-0 bg-white/70 dark:bg-gray-900/80 z-0" />
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+      {/* Minimal Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <Link to="/" className="font-semibold text-base tracking-tight text-slate-900 dark:text-white">
+            GRIET StudySphere
+          </Link>
 
-      {/* Hover Detection */}
-      <div
-        className="fixed inset-y-0 left-0 w-2 z-50 cursor-pointer"
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
-      />
-
-      {/* Sidebar */}
-      <div
-        className={cn(
-          "fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out",
-          !isSidebarOpen && "-translate-x-full"
-        )}
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
-      >
-        <div className="h-full glass dark:bg-gray-800/80 dark:shadow-md shadow-xl flex flex-col relative z-10">
-          <div className="p-6">
-            <h2 className="text-2xl font-semibold text-grit-800 dark:text-gray-200">GRIET Resources</h2>
-          </div>
-          <nav className="flex-1 px-4 space-y-2">
-            {menuItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.path}
-                className="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-grit-100/50 dark:hover:bg-gray-700 transition-colors"
-              >
-                <item.icon className="h-5 w-5" />
-                <span>{item.label}</span>
-              </a>
-            ))}
+          <nav className="hidden md:flex items-center gap-1">
+            {menuItems.map((item) => {
+              const isActive =
+                item.path === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(item.path);
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={cn(
+                    'px-3 py-1.5 rounded-md text-sm transition-colors',
+                    isActive
+                      ? 'font-medium text-slate-900 dark:text-white bg-slate-100 dark:bg-zinc-800'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-zinc-900'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
+
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
+            <button
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle menu"
+              className="md:hidden p-2 rounded-md text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
-      </div>
+
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-2 space-y-1">
+            {menuItems.map((item) => {
+              const isActive =
+                item.path === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(item.path);
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={cn(
+                    'flex items-center gap-2.5 px-3 py-2 rounded-md text-sm',
+                    isActive
+                      ? 'font-medium bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-white'
+                      : 'text-slate-600 dark:text-zinc-400'
+                  )}
+                >
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </header>
 
       {/* Main Content */}
-      <div
-        className={cn(
-          "flex-1 transition-all duration-300 relative z-10",
-          isSidebarOpen ? "ml-64" : "ml-0"
-        )}
-      >
-        <header className="glass dark:bg-gray-800 sticky top-0 z-40 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="p-2 rounded-lg hover:bg-grit-100/50 dark:hover:bg-gray-700 transition-colors"
-            >
-              <Menu className="h-6 w-6 text-gray-700 dark:text-gray-300" />
-            </button>
-            {!isHomePage && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleGoBack}
-                className="flex items-center gap-1 text-gray-700 dark:text-gray-300"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back
-              </Button>
-            )}
-          </div>
+      <main className="flex-1 py-10 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto">{children}</div>
+      </main>
 
-          <div className="flex items-center space-x-4">
-            <img
-              src="https://img.collegepravesh.com/2021/06/GRIET-Hyderabad-Logo.png"
-              alt="GRIET Logo"
-              className="h-10 w-10 object-contain"
-            />
-            <span className="text-sm text-grit-600 dark:text-gray-400">Welcome to GRIET Student Resources</span>
-            <ThemeToggle />
-          </div>
-        </header>
-
-        {/* Main Section */}
-        <main className="section-padding dark:bg-transparent dark:text-gray-200">
-          <div className="animate-fade-in">{children}</div>
-        </main>
-      </div>
+      <Footer />
     </div>
   );
 };

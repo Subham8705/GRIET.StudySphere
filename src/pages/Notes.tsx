@@ -1,120 +1,161 @@
-import { useState, useRef } from "react";
+import { useState, useMemo } from "react";
 import MainLayout from "../components/MainLayout";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import {notesData} from "../data/notesData"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { notesData } from "../data/notesData";
+import DocumentReader, { ReaderDocument } from "@/components/DocumentReader";
+import { BookOpen, FileText, Search, FolderOpen } from "lucide-react";
+
+interface UnitItem {
+  name: string;
+  link: string;
+}
+
+interface SubjectItem {
+  subject: string;
+  units: UnitItem[];
+}
+
+const typedNotesData = notesData as Record<string, SubjectItem[]>;
 
 const Notes = () => {
-  const [selectedClass, setSelectedClass] = useState("");
-  const [activeSubjectIndex, setActiveSubjectIndex] = useState(null);
-  const [selectedUnitLink, setSelectedUnitLink] = useState(null);
-  const previewRef = useRef(null);
+  const classOptions = Object.keys(typedNotesData);
+  const [selectedClass, setSelectedClass] = useState<string>(classOptions[0] ?? "");
+  const [query, setQuery] = useState("");
+  const [readerDoc, setReaderDoc] = useState<ReaderDocument | null>(null);
 
-  const classOptions = Object.keys(notesData);
+  const visibleSubjects = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    // When searching, search across ALL semesters so students find anything fast
+    if (q) {
+      const results: { className: string; subject: string; units: UnitItem[] }[] = [];
+      for (const [className, subjects] of Object.entries(typedNotesData)) {
+        for (const subj of subjects) {
+          const subjectMatch = subj.subject.toLowerCase().includes(q);
+          const matchingUnits = subjectMatch
+            ? subj.units
+            : subj.units.filter((u) => u.name.toLowerCase().includes(q));
+          if (matchingUnits.length > 0) {
+            results.push({ className, subject: subj.subject, units: matchingUnits });
+          }
+        }
+      }
+      return results;
+    }
 
-  const handleSubjectClick = (index) => {
-    setActiveSubjectIndex((prevIndex) => (prevIndex === index ? null : index));
-    setSelectedUnitLink(null);
-  };
+    return (typedNotesData[selectedClass] ?? []).map((subj) => ({
+      className: selectedClass,
+      subject: subj.subject,
+      units: subj.units,
+    }));
+  }, [selectedClass, query]);
 
-  const handleUnitClick = (link) => {
-    setSelectedUnitLink(link);
-    // Scroll to preview section after a small delay
-    setTimeout(() => {
-      previewRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  const openPdfReader = (subject: string, className: string, unit: UnitItem) => {
+    setReaderDoc({
+      title: `${subject} — ${unit.name}`,
+      subtitle: `${className} · Stored in repo`,
+      type: "pdf",
+      sources: [unit.link],
+    });
   };
 
   return (
     <MainLayout>
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="space-y-6">
         {/* Header */}
-        <section className="glass rounded-2xl p-8 mb-8 dark:bg-gray-800 dark:text-white text-center">
-          <h1 className="text-4xl font-bold mb-4 text-grit-800 dark:text-white">
-            Class Notes
-          </h1>
-          <p className="text-grit-600 dark:text-gray-300">
-            Select your class and explore subject-wise notes curated for your curriculum.
-          </p>
-        </section>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Class Notes Reader
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              All notes are hosted locally inside this repo — click any unit to open it in the fullscreen PDF reader.
+            </p>
+          </div>
 
-        {/* Dropdown */}
-        <div className="mb-6 text-center">
-          <select
-            value={selectedClass}
-            onChange={(e) => {
-              setSelectedClass(e.target.value);
-              setActiveSubjectIndex(null);
-              setSelectedUnitLink(null);
-            }}
-            className="p-3 rounded-md bg-white dark:bg-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
-          >
-            <option value="">Select Your Class</option>
-            {classOptions.map((className) => (
-              <option key={className} value={className}>
-                {className}
-              </option>
-            ))}
-          </select>
+          <div className="relative w-full md:w-72">
+            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search any subject or unit..."
+              className="pl-9 rounded-xl bg-white/80 dark:bg-slate-900/80 border-slate-200 dark:border-slate-700"
+            />
+          </div>
         </div>
 
-        {/* Subjects */}
-        {selectedClass && (
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {notesData[selectedClass].map((note, index) => (
-              <Card
-                key={index}
-                className="glass p-6 dark:bg-gray-800 dark:hover:bg-gray-700 transition-shadow cursor-pointer"
+        {/* Semester Pill Tabs */}
+        {!query && (
+          <div className="flex flex-wrap gap-2">
+            {classOptions.map((className) => (
+              <button
+                key={className}
+                onClick={() => setSelectedClass(className)}
+                className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all border ${
+                  selectedClass === className
+                    ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+                    : "bg-white/80 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-600"
+                }`}
               >
-                <div className="flex flex-col">
-                  <h2 className="text-xl font-semibold mb-3 text-grit-800 dark:text-white">
-                    {note.subject}
-                  </h2>
-                  <Button onClick={() => handleSubjectClick(index)}>
-                    {activeSubjectIndex === index ? "Hide Units" : "Read Notes"}
-                  </Button>
+                {className}
+              </button>
+            ))}
+          </div>
+        )}
 
-                  {/* Unit Buttons */}
-                  {activeSubjectIndex === index && (
-                    <div className="mt-4 space-y-2">
-                      {note.units.map((unit, i) => (
-                        <Button
-                          key={i}
-                          variant="outline"
-                          className="w-full justify-start text-left"
-                          onClick={() => handleUnitClick(unit.link)}
+        {/* Subject Cards */}
+        {visibleSubjects.length === 0 ? (
+          <Card className="p-10 text-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/75 dark:bg-slate-900/60">
+            <p className="text-slate-600 dark:text-slate-400">
+              No notes matched <span className="font-semibold">“{query}”</span>.
+            </p>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {visibleSubjects.map((item) => (
+              <Card
+                key={`${item.className}-${item.subject}`}
+                className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 backdrop-blur-md shadow-sm flex flex-col"
+              >
+                <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+                      {item.className}
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      {item.units.length} {item.units.length === 1 ? "PDF" : "PDFs"}
+                    </span>
+                  </div>
+                  <CardTitle className="text-base font-bold text-slate-900 dark:text-white flex items-start gap-2 leading-snug">
+                    <FolderOpen className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                    {item.subject}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-3 flex-1">
+                  <ul className="space-y-1.5">
+                    {item.units.map((unit) => (
+                      <li key={unit.link}>
+                        <button
+                          onClick={() => openPdfReader(item.subject, item.className, unit)}
+                          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:text-sky-700 dark:hover:text-sky-300 transition-colors group"
                         >
-                          {unit.name}
-                        </Button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                          <span className="flex items-center gap-2 min-w-0">
+                            <FileText className="h-4 w-4 text-slate-400 group-hover:text-sky-500 shrink-0" />
+                            <span className="truncate">{unit.name}</span>
+                          </span>
+                          <BookOpen className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 text-sky-500 shrink-0 transition-opacity" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
               </Card>
             ))}
-          </section>
-        )}
-
-        {/* PDF Viewer */}
-        {selectedUnitLink && (
-          <section
-            ref={previewRef}
-            className="mt-10 glass p-6 rounded-xl dark:bg-gray-800"
-          >
-            <h3 className="text-xl font-semibold mb-4 text-grit-800 dark:text-white">
-              Preview
-            </h3>
-            <div className="w-full h-[630px] rounded-lg overflow-hidden">
-              <iframe
-                src={selectedUnitLink}
-                title="Notes Preview"
-                className="w-full h-full rounded-lg"
-                frameBorder="0"
-              ></iframe>
-            </div>
-          </section>
+          </div>
         )}
       </div>
+
+      <DocumentReader doc={readerDoc} onClose={() => setReaderDoc(null)} />
     </MainLayout>
   );
 };
