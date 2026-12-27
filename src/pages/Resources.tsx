@@ -7,7 +7,8 @@ interface Resource {
   title: string;
   description: string;
   notes?: string;
-  videoUrl: string;
+  videoUrl?: string;
+  externalUrl?: string;
 }
 
 interface ResourceCategory {
@@ -17,6 +18,18 @@ interface ResourceCategory {
 }
 
 const resourceCategories: ResourceCategory[] = [
+  {
+    name: "Placement & Interview Preparation",
+    description: "Practice AI-powered mock interviews and boost your placement readiness",
+    resources: [
+      {
+        title: "JobGenesis — AI Mock Interview",
+        description: "Practice realistic AI-driven interviews tailored for campus placements and technical roles.",
+        notes: "Great for preparing HR & technical rounds before placement drives.",
+        externalUrl: "https://www.jobgenesis.in/",
+      },
+    ],
+  },
   {
     name: "Introduction to Programming (with C)",
     description: "Learn the basics of Programming",
@@ -303,8 +316,8 @@ const Resources = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {resourcesToShow.map((resource, resourceIndex) => {
-                    const embedUrl = getYoutubeEmbedUrl(resource.videoUrl);
-                    const isActive = activeVideo === embedUrl;
+                    const embedUrl = resource.videoUrl ? getYoutubeEmbedUrl(resource.videoUrl) : "";
+                    const isActive = Boolean(embedUrl && activeVideo === embedUrl);
 
                     return (
                       <Card
@@ -323,13 +336,25 @@ const Resources = () => {
                           </div>
                         )}
 
-                        <button
-                          onClick={() => setActiveVideo(isActive ? null : embedUrl)}
-                          className="inline-flex items-center text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-500 transition-colors font-medium"
-                        >
-                          {isActive ? "Hide Video" : "Watch Video"}
-                          <ExternalLink className="ml-2 h-4 w-4" />
-                        </button>
+                        {resource.externalUrl ? (
+                          <a
+                            href={resource.externalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-500 transition-colors font-medium"
+                          >
+                            Try AI Interview
+                            <ExternalLink className="ml-2 h-4 w-4" />
+                          </a>
+                        ) : (
+                          <button
+                            onClick={() => setActiveVideo(isActive ? null : embedUrl)}
+                            className="inline-flex items-center text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-500 transition-colors font-medium"
+                          >
+                            {isActive ? "Hide Video" : "Watch Video"}
+                            <ExternalLink className="ml-2 h-4 w-4" />
+                          </button>
+                        )}
 
                         {isActive && (
                           <div className="mt-4 aspect-w-16 aspect-h-9">
