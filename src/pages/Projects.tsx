@@ -121,7 +121,12 @@ const Projects = () => {
                       </p>
                     </CardContent>
                     <CardFooter className="flex justify-between gap-2 pt-4 border-t dark:border-gray-700">
-                      <Button variant="outline" size="sm" asChild className="dark:border-gray-600 dark:text-slate-200">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        asChild
+                        className="text-slate-900 dark:bg-gray-700 dark:hover:bg-gray-600 dark:border-gray-600 dark:text-white"
+                      >
                         <a
                           href={project.github}
                           target="_blank"
@@ -132,7 +137,12 @@ const Projects = () => {
                         </a>
                       </Button>
                       {project.demo && (
-                        <Button variant="outline" size="sm" asChild className="dark:border-gray-600 dark:text-slate-200">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          asChild
+                          className="text-slate-900 dark:bg-gray-700 dark:hover:bg-gray-600 dark:border-gray-600 dark:text-white"
+                        >
                           <a
                             href={project.demo}
                             target="_blank"

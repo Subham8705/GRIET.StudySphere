@@ -28,7 +28,13 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+    <div
+      className="min-h-screen flex flex-col relative bg-fixed bg-cover bg-center bg-no-repeat text-slate-900 dark:text-zinc-100"
+      style={{ backgroundImage: "url('https://sefet.in/assets/img/griet-campus.jpg')" }}
+    >
+      {/* Overlay for readability */}
+      <div className="absolute inset-0 bg-white/70 dark:bg-gray-900/80 z-0" />
+
       {/* Minimal Top Bar */}
       <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
@@ -100,11 +106,13 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 py-10 px-4 sm:px-6">
+      <main className="flex-1 py-10 px-4 sm:px-6 relative z-10">
         <div className="max-w-5xl mx-auto">{children}</div>
       </main>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 };
