@@ -120,27 +120,29 @@ const Projects = () => {
                         <strong>Technologies:</strong> {project.technologies}
                       </p>
                     </CardContent>
-                    <CardFooter className="flex justify-between pt-4 border-t dark:border-gray-700">
-                      <Button variant="outline" size="sm" asChild className="dark:border-gray-400 dark:text-black-300">
-                        <a 
-                          href={project.github} 
-                          target="_blank" 
+                    <CardFooter className="flex justify-between gap-2 pt-4 border-t dark:border-gray-700">
+                      <Button variant="outline" size="sm" asChild className="dark:border-gray-600 dark:text-slate-200">
+                        <a
+                          href={project.github}
+                          target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-2"
                         >
-                          <Github className="h-4 w-4 text-black" /> Source Code
+                          <Github className="h-4 w-4" /> Source Code
                         </a>
                       </Button>
-                      <Button variant="outline" size="sm" asChild className="dark:border-gray-400 dark:text-black-300">
-                        <a 
-                          href={project.demo} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2"
-                        >
-                          <ExternalLink className="h-4 w-4 text-black" /> Live Demo
-                        </a>
-                      </Button>
+                      {project.demo && (
+                        <Button variant="outline" size="sm" asChild className="dark:border-gray-600 dark:text-slate-200">
+                          <a
+                            href={project.demo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2"
+                          >
+                            <ExternalLink className="h-4 w-4" /> Live Demo
+                          </a>
+                        </Button>
+                      )}
                     </CardFooter>
                   </Card>
                 ))}

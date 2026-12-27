@@ -11,40 +11,34 @@ const Index = () => {
       icon: BookOpen,
       title: "Study Resources",
       description: "Access comprehensive study materials and previous year question papers",
-      link: "/resources"
+      link: "/resources",
     },
     {
       icon: NotebookTabs,
       title: "Notes",
       description: "Find semester-wise subject notes with unit-wise PDFs for easy reference",
-      link: "/notes"
+      link: "/notes",
     },
     {
       icon: FileText,
       title: "Previous Sem Papers",
       description: "Access past semester question papers to prepare effectively",
-      link: "/papers"
+      link: "/papers",
+      badge: "GR25",
     },
     {
       icon: Projector,
       title: "Project Showcase",
       description: "Explore innovative projects by senior students",
-      link: "/projects"
-    }
+      link: "/projects",
+    },
   ];
-
-  const handleCardClick = (link?: string) => {
-    if (link) {
-      navigate(link);
-    }
-  };
 
   return (
     <MainLayout>
-      <div className="max-w-7xl mx-auto">
-
+      <div className="space-y-10">
         {/* Marquee Banner */}
-        <div className="bg-blue-600 text-white py-2 overflow-hidden rounded-xl mb-6">
+        <div className="bg-blue-600 text-white py-2 overflow-hidden rounded-xl">
           <div className="flex whitespace-nowrap animate-marquee">
             <span className="mx-8">
               🎉 GR24 Question Papers updated! — Mid & Semester papers for 2nd Year are now available. &nbsp;&nbsp;&nbsp;
@@ -59,59 +53,65 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Hero Section */}
-        <section className="text-center mb-16">
-          <div className="glass rounded-2xl p-12 mb-8 dark:bg-gray-800 dark:text-white">
-            <h1 className="text-4xl md:text-5xl font-bold text-grit-800 dark:text-white mb-6">
-              Welcome to GRIET Student Resources
-            </h1>
-            <p className="text-xl text-grit-600 dark:text-gray-300 max-w-3xl mx-auto">
-              Your complete academic companion for success at Gokaraju Rangaraju Institute of Engineering and Technology
-            </p>
-          </div>
+        {/* Minimal Hero */}
+        <section className="text-center py-6 sm:py-10">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Welcome to GRIET Student Resources
+          </h1>
+          <p className="mt-3 text-base text-slate-600 dark:text-zinc-400 max-w-xl mx-auto">
+            Your complete academic companion for success at Gokaraju Rangaraju Institute of Engineering and Technology
+          </p>
         </section>
 
-        {/* Features Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
-          {features.map((feature, index) => (
+        {/* 2x2 Minimal Grid */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {features.map((feature) => (
             <Card
-              key={index}
-              className="glass p-6 hover:shadow-lg transition-shadow cursor-pointer dark:bg-gray-800 dark:hover:bg-gray-700"
-              onClick={() => handleCardClick(feature.link)}
+              key={feature.title}
+              onClick={() => navigate(feature.link)}
+              className="p-5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-slate-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all cursor-pointer"
             >
-              <div className="flex items-start space-x-4">
-                <div className="p-3 rounded-lg bg-grit-100 dark:bg-gray-700">
-                  <feature.icon className="h-6 w-6 text-grit-600 dark:text-gray-300" />
+              <div className="flex items-start gap-3.5">
+                <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 shrink-0">
+                  <feature.icon className="h-5 w-5" />
                 </div>
-                <div>
-                  <h3 className="text-xl font-semibold mb-2 text-grit-800 dark:text-white">
-                    {feature.title}
-                  </h3>
-                  <p className="text-grit-600 dark:text-gray-400">{feature.description}</p>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                      {feature.title}
+                    </h2>
+                    {feature.badge && (
+                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
+                        {feature.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1">
+                    {feature.description}
+                  </p>
                 </div>
               </div>
             </Card>
           ))}
         </section>
 
-        {/* Stats Section */}
-        <section className="glass rounded-2xl p-8 dark:bg-gray-800">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="text-4xl font-bold text-grit-800 dark:text-white mb-2">87%</div>
-              <div className="text-grit-600 dark:text-gray-400">Placement Rate</div>
+        {/* Minimal Stats */}
+        <section className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-6 py-6">
+          <div className="grid grid-cols-3 gap-4 text-center">
+            <div>
+              <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">87%</div>
+              <div className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">Placement Rate</div>
             </div>
-            <div className="text-center">
-              <div className="text-4xl font-bold text-grit-800 dark:text-white mb-2">100+</div>
-              <div className="text-grit-600 dark:text-gray-400">Resources Available</div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">100+</div>
+              <div className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">Resources Available</div>
             </div>
-            <div className="text-center">
-              <div className="text-4xl font-bold text-grit-800 dark:text-white mb-2">50+</div>
-              <div className="text-grit-600 dark:text-gray-400">Student Projects</div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">50+</div>
+              <div className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">Student Projects</div>
             </div>
           </div>
         </section>
-
       </div>
     </MainLayout>
   );

@@ -119,6 +119,11 @@ export const notesData={
               { name: "Unit 5", link: "/pdfs/java/unit5.pdf" },
               { name: "Mid-1 Imp", link: "/pdfs/java/mid1imp.pdf" },
               { name: "Mid-2 Imp", link: "/pdfs/java/mid2imp.pdf" },
+              { name: "Unit I — OOP & Java Basics (Slides)", link: "/pdfs/java/jp-unit1-slides.pdf" },
+              { name: "Unit II — Classes, Inheritance & Strings (Slides)", link: "/pdfs/java/jp-unit2-slides.pdf" },
+              { name: "Unit III — Interfaces, Packages & Exceptions (Slides)", link: "/pdfs/java/jp-unit3-slides.pdf" },
+              { name: "Unit IV — Multithreading & Collections (Slides)", link: "/pdfs/java/jp-unit4-slides.pdf" },
+              { name: "Unit V — Applets, AWT & Swing (Slides)", link: "/pdfs/java/jp-unit5-slides.pdf" },
             ],
           },
           {
@@ -177,6 +182,9 @@ export const notesData={
               { name: "4,5 Unit", link: "/pdfs/eae/EAE unit4,5.pdf" },
               { name: "5th Unit", link: "/pdfs/eae/EAE-Unit5.pdf" },
               { name: "All Unit", link: "/pdfs/eae/EAE.pdf" },
+              { name: "Unit III — Markets & Business Organizations", link: "/pdfs/eae/eae-markets-and-business-org.pdf" },
+              { name: "Unit VII — Financial Accounting", link: "/pdfs/eae/eae-financial-accounting.pdf" },
+              { name: "Capital Budgeting Techniques", link: "/pdfs/eae/eae-capital-budgeting.pdf" },
             ],
           },
           {
